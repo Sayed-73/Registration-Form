@@ -67,5 +67,57 @@ class StudentController extends Controller
     ]);
 
     return back()->with('success', 'Registration Successful!');
+    // return redirect('/student/view')->with('success', 'Registration Successful!');
+
+    return redirect('/student/view');
 }
+// public function view(){
+//     $students = student::all();
+//     // echo "<pre>";
+//     // print_r($students);
+//     // echo"</pre>";
+
+//     $data = compact('students');
+//    return view('student-view')->with($data);
+// }
+
+// ডাটা সেভ করার ফাংশন
+    // আপনার ইনসার্ট লজিক এখানে...
+    
+    // সেভ হওয়ার পর সরাসরি ভিউ পেজে পাঠান
+    
+
+
+// ডাটা দেখানোর ফাংশন
+// public function view(Request $request) {
+
+//     $search= $request['search']??"";
+//     if ($search != "") {
+
+//        $students = student::where('user_name',"=",$search)->get();
+//     }else{$students = student::all();
+//     }
+
+//     return view('student-view',compact('students','search'));
+
+//     }
+
+public function view(Request $request) {
+    // ইনপুট থেকে সার্চ কি-ওয়ার্ড নেওয়া
+    $search = $request->input('search'); 
+
+    if ($search) {
+        $students = Student::where('first_name', 'LIKE', "%$search%")
+                    ->orWhere('email', 'LIKE', "%$search%")
+                    ->orWhere('department', 'LIKE', "%$search%")
+                    ->get();
+    } else {
+        $students = Student::all();
+    }
+
+    // compact এর ভেতরে 'search' ভেরিয়েবলটিও পাঠান যাতে ইনপুট বক্সে লেখাটি থেকে যায়
+    return view('student-view', compact('students', 'search'));
+}
+
+
 }
